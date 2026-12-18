@@ -1,0 +1,44 @@
+name: Build ContractScanner V35.5
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant permission
+        run: chmod +x gradlew
+
+      - name: Build APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload Phone APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ContractScanner-V35.5-Phone
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Upload Wear APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ContractScanner-V35.5-Wear
+          path: wear/build/outputs/apk/debug/*.apk
